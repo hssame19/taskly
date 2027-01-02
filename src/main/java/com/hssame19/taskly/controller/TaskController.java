@@ -4,8 +4,9 @@ import com.hssame19.taskly.domain.TaskStatus;
 import com.hssame19.taskly.persistence.TaskEntity;
 import com.hssame19.taskly.service.TaskService;
 import jakarta.validation.Valid;
-import org.apache.coyote.BadRequestException;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
@@ -42,8 +43,10 @@ public class TaskController {
     @ResponseStatus(HttpStatus.OK)
     PagedModel<TaskDTO> listTasks(
             @RequestParam(required = false) TaskStatus status,
-            Pageable pageable
-    ) throws BadRequestException {
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
         Page<TaskDTO> dtoPage = taskService.listTasks(status, pageable).map(task -> toDto(task));
 
         return new PagedModel<>(dtoPage);

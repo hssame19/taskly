@@ -2,7 +2,6 @@ package com.hssame19.taskly;
 
 import com.hssame19.taskly.persistence.TaskRepository;
 import com.jayway.jsonpath.JsonPath;
-import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,8 +18,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -278,22 +275,25 @@ public class TasklyApiTest {
         assertThat(result)
                 .hasStatusOk()
                 .bodyJson()
-                .extractingPath("$.page.size").isEqualTo(50);
+                .extractingPath("$.page.size").isEqualTo(100);
     }
 
-    @Test
-    void invalidSizeAndPageNumberThrowsBadRequest() {
-        var result = mvc.get().uri("/tasks?page=-1");
-        var result2 = mvc.get().uri("/tasks?size=0");
-        var result3 = mvc.get().uri("/tasks?page=-1&size=0");
+    @ParameterizedTest
+    @ValueSource(strings = {"page=-1", "size=0", "page=-1&size=0"})
+    void invalidSizeAndPageNumberThrowsBadRequest(String string) {
+        var result = mvc.get().uri("/tasks?" + string);
 
         assertThat(result)
                 .hasStatus(HttpStatus.BAD_REQUEST);
+    }
 
-        assertThat(result2)
-                .hasStatus(HttpStatus.BAD_REQUEST);
+    @Test
+    void pageSizeIsHonoredBelowCap() {
+        var result = mvc.get().uri("/tasks?size=50");
 
-        assertThat(result3)
-                .hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result)
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.page.size").isEqualTo(50);
     }
 }

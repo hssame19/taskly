@@ -3,7 +3,6 @@ package com.hssame19.taskly.service;
 import com.hssame19.taskly.domain.TaskStatus;
 import com.hssame19.taskly.persistence.TaskEntity;
 import com.hssame19.taskly.persistence.TaskRepository;
-import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -36,13 +35,9 @@ public class TaskService {
                 .orElseThrow(() -> new TaskNotFoundException("Task not found."));
     }
 
-    public Page<TaskEntity> listTasks(TaskStatus status, Pageable pageable) throws BadRequestException {
-        if(pageable.getPageNumber() < 0 && pageable.getPageSize() == 0) {
-            throw new BadRequestException();
-        }
-
+    public Page<TaskEntity> listTasks(TaskStatus status, Pageable pageable) {
         if(pageable.getPageSize() > 100) {
-            pageable = PageRequest.of(pageable.getPageNumber(), 50);
+            pageable = PageRequest.of(pageable.getPageNumber(), 100);
         }
 
         if(status == null) {
